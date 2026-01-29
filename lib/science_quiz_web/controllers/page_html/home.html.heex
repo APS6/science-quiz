@@ -1,0 +1,69 @@
+<Layouts.flash_group flash={@flash} />
+<header class="navbar px-4 sm:px-6 lg:px-8 bg-gradient-to-r from-indigo-900 via-purple-900 to-pink-800 text-white">
+  <div class="flex-1">
+    <a href="/" class="flex-1 flex w-fit items-center gap-2">
+      <span class="text-lg font-bold">🧪 Science Quiz</span>
+    </a>
+  </div>
+  <div class="flex-none">
+    <ul class="menu menu-horizontal w-full relative z-10 flex items-center gap-4 px-4 sm:px-6 lg:px-8 justify-end">
+      <%= if @current_scope do %>
+        <li>
+          <.link href={~p"/quizzes"} class="hover:text-cyan-300">Quizzes</.link>
+        </li>
+        <li>
+          {@current_scope.user.email}
+        </li>
+        <li>
+          <.link href={~p"/users/settings"} class="hover:text-cyan-300">Settings</.link>
+        </li>
+        <li>
+          <.link href={~p"/users/log-out"} method="delete" class="hover:text-cyan-300">Log out</.link>
+        </li>
+      <% else %>
+        <li>
+          <.link href={~p"/users/register"} class="hover:text-cyan-300">Register</.link>
+        </li>
+        <li>
+          <.link href={~p"/users/log-in"} class="hover:text-cyan-300">Log in</.link>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+</header>
+
+<div class="min-h-screen w-full bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 flex items-center justify-center p-4">
+  <div class="text-center">
+    <h1 class="text-6xl font-bold text-white mb-4">🧪 Science Quiz</h1>
+    <p class="text-xl text-white/80 mb-8">Multi-team competitive quiz platform</p>
+    <div class="flex gap-4 justify-center">
+      <%= if @current_scope do %>
+        <a
+          href="/quizzes"
+          class="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-400 hover:to-emerald-500 text-white font-bold py-4 px-8 rounded-xl text-xl transition transform hover:scale-105"
+        >
+          Team Quizzes
+        </a>
+        <a
+          href="/kbc"
+          class="bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-bold py-4 px-8 rounded-xl text-xl transition transform hover:scale-105"
+        >
+          Solo Quizzes (KBC)
+        </a>
+      <% else %>
+        <a
+          href="/users/log-in"
+          class="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold py-4 px-8 rounded-xl text-xl transition transform hover:scale-105"
+        >
+          Log in
+        </a>
+        <a
+          href="/users/register"
+          class="bg-white/10 hover:bg-white/20 text-white font-bold py-4 px-8 rounded-xl text-xl transition border border-white/30"
+        >
+          Register
+        </a>
+      <% end %>
+    </div>
+  </div>
+</div>

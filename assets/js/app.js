@@ -27,8 +27,44 @@ import * as Components from "../svelte/**/*.svelte";
 let csrfToken = document
   .querySelector("meta[name='csrf-token']")
   .getAttribute("content");
+
+// Timer hook for countdown display
+const Timer = {
+  mounted() {
+    this.updateTimer();
+    this.interval = setInterval(() => this.updateTimer(), 100);
+  },
+  updated() {
+    this.updateTimer();
+  },
+  destroyed() {
+    if (this.interval) clearInterval(this.interval);
+  },
+  updateTimer() {
+    const endsAt = this.el.dataset.endsAt;
+    if (!endsAt) {
+      this.el.innerText = "--";
+      return;
+    }
+    const endTime = new Date(endsAt).getTime();
+    const now = Date.now();
+    const remaining = Math.max(0, Math.ceil((endTime - now) / 1000));
+    this.el.innerText = remaining;
+
+    if (remaining <= 5) {
+      this.el.classList.add("text-red-500", "animate-pulse");
+    } else {
+      this.el.classList.remove("text-red-500", "animate-pulse");
+    }
+  }
+};
+
+// Merge hooks
+const svelteHooks = getHooks(Components);
+const hooks = { ...svelteHooks, Timer };
+
 let liveSocket = new LiveSocket("/live", Socket, {
-  hooks: getHooks(Components),
+  hooks: hooks,
   params: { _csrf_token: csrfToken },
 });
 
