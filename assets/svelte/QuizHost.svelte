@@ -109,10 +109,10 @@
 </script>
 
 <div
-    class="min-h-screen w-full text-black bg-[#14533C] flex flex-col items-center justify-between py-12"
+    class="min-h-screen w-full text-black bg-blue-950 flex flex-col items-center justify-between py-12"
 >
     <div
-        class="fixed right-8 top-8 text-3xl font-bold text-white bg-green-500 rounded-lg p-2"
+        class="fixed right-8 top-8 text-3xl font-bold text-white bg-blue-500 rounded-lg p-2"
     >
         {session.score}
     </div>
@@ -124,11 +124,17 @@
                 class="max-h-[30vh]"
             />
         {:else}
-            <img src="/images/dpslogo.png" alt="DPS Mathematics day quiz" />
+            <div class="flex items-center gap-4">
+                <img src="/images/dpslogo.png" alt="DPS logo" width="120" />
+                <div class="">
+                    <h2 class="text-5xl text-white font-bold">Science Quiz</h2>
+                    <h3 class="text-4xl text-white font-bold">2025-26</h3>
+                </div>
+            </div>
         {/if}
     </div>
     <div class="w-full px-12">
-        <div class="flex items-baseline justify-between w-full px-4">
+        <div class="flex items-baseline justify-between w-full">
             <div class="pb-2">
                 <div class="bg-neutral-200 text-3xl font-semibold p-2 rounded">
                     Q{current_question.position} -
@@ -136,7 +142,7 @@
                 </div>
             </div>
             <div
-                class="w-56 h-28 translate-x-[-13%] bg-neutral-200 text-7xl font-bold px-4 pb-2 rounded-tr-full rounded-tl-full flex items-end justify-center border-4 border-black"
+                class="w-56 h-28 translate-x-[-27%] bg-neutral-200 text-7xl font-bold px-4 pb-2 rounded-tr-full rounded-tl-full flex items-end justify-center border-4 border-black"
             >
                 {timeRemaining != null ? timeRemaining : current_question.time}
             </div>
@@ -178,7 +184,7 @@
                     {current_question.content}
                 </div>
             </div>
-            <div class="flex flex-wrap gap-4 mt-4">
+            <div class="grid grid-cols-2 gap-4 mt-4">
                 {#each current_question.options as option, i}
                     {#if i < revealedCount}
                         <button
@@ -186,7 +192,7 @@
                             disabled={answerLocked ||
                                 disabled_options.some((x) => x == i) ||
                                 (revealedCount > 0 && i >= revealedCount)}
-                            class={`w-[calc(50%-16px)] flex items-center justify-center text-4xl font-medium p-6 rounded-lg border-4 border-black transition-all min-h-[min(120px,12vh)] ${
+                            class={`flex items-center justify-center text-4xl font-medium p-6 rounded-lg border-4 border-black transition-all min-h-[min(120px,12vh)] ${
                                 revealedCount > 0 && i >= revealedCount
                                     ? "opacity-0"
                                     : disabled_options.some((x) => x == i)
@@ -209,7 +215,7 @@
                         </button>
                     {:else}
                         <div
-                            class="w-[calc(50%-16px)] flex items-center justify-center text-4xl font-medium p-6 rounded-lg border-4 border-black transition-all min-h-[min(120px,12vh)] bg-neutral-400 opacity-50"
+                            class="flex items-center justify-center text-4xl font-medium p-6 rounded-lg border-4 border-black transition-all min-h-[min(120px,12vh)] bg-neutral-400 opacity-50"
                         >
                             <span class="pl-4 font-semibold"
                                 >{String.fromCharCode(65 + i)}:</span
@@ -224,7 +230,7 @@
             {#if revealedCount < current_question.options.length}
                 <button
                     on:click={() => revealNextOption()}
-                    class="bg-purple-500 hover:bg-purple-600 text-white font-semibold py-3 px-8 rounded-lg border-4 border-black transition-all"
+                    class="bg-blue-800 hover:bg-blue-600 text-white font-semibold py-3 px-8 rounded-lg border-2 border-black transition-all"
                 >
                     Reveal Next ({revealedCount}/{current_question.options
                         .length})
@@ -232,7 +238,7 @@
             {:else}
                 <button
                     on:click={() => toggleTimer()}
-                    class="bg-yellow-500 hover:bg-yellow-600 text-black font-semibold py-3 px-8 rounded-lg border-4 border-black transition-all"
+                    class="bg-blue-800 hover:bg-blue-700 text-white font-semibold py-3 px-8 rounded-lg border-2 border-black transition-all"
                 >
                     {timerStopped ? "Resume" : "Stop"} Timer
                 </button>
@@ -241,14 +247,14 @@
             {#if selectedAnswer != null && !answerLocked}
                 <button
                     on:click={() => lockAnswer()}
-                    class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-8 rounded-lg border-4 border-black transition-all"
+                    class="bg-blue-800 hover:bg-blue-600 text-white font-semibold py-3 px-8 rounded-lg border-2 border-black transition-all"
                     >Lock Answer</button
                 >
             {/if}
             {#if answerLocked}
                 <button
                     on:click={() => nextQuestion()}
-                    class="bg-green-500 hover:bg-green-600 text-white font-semibold py-3 px-8 rounded-lg border-4 border-black transition-all"
+                    class="bg-blue-800 hover:bg-blue-600 text-white font-semibold py-3 px-8 rounded-lg border-2 border-black transition-all"
                     >Next Question</button
                 >
             {/if}

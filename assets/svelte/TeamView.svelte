@@ -1,7 +1,7 @@
 <script>
     import { onDestroy } from "svelte";
 
-    export let live;  // Phoenix LiveView push events
+    export let live; // Phoenix LiveView push events
     export let team;
     export let game_session;
     export let current_round;
@@ -27,10 +27,30 @@
 
     // House colors with tints
     const houseStyles = {
-        ganges: { bg: "bg-red-50", accent: "bg-red-500", text: "text-red-800", border: "border-red-300" },
-        satluj: { bg: "bg-green-50", accent: "bg-green-500", text: "text-green-800", border: "border-green-300" },
-        chenab: { bg: "bg-yellow-50", accent: "bg-yellow-500", text: "text-yellow-800", border: "border-yellow-300" },
-        yamuna: { bg: "bg-blue-50", accent: "bg-blue-500", text: "text-blue-800", border: "border-blue-300" }
+        ganges: {
+            bg: "bg-red-50",
+            accent: "bg-red-500",
+            text: "text-red-800",
+            border: "border-red-300",
+        },
+        satluj: {
+            bg: "bg-green-50",
+            accent: "bg-green-500",
+            text: "text-green-800",
+            border: "border-green-300",
+        },
+        chenab: {
+            bg: "bg-yellow-50",
+            accent: "bg-yellow-500",
+            text: "text-yellow-800",
+            border: "border-yellow-300",
+        },
+        yamuna: {
+            bg: "bg-blue-50",
+            accent: "bg-blue-500",
+            text: "text-blue-800",
+            border: "border-blue-300",
+        },
     };
 
     $: style = houseStyles[team.house] || houseStyles.ganges;
@@ -38,19 +58,19 @@
     // Timer logic
     $: if (timer_ends_at && !answer_locked) {
         if (timerInterval) clearInterval(timerInterval);
-        
+
         const updateTimer = () => {
             const endTime = new Date(timer_ends_at).getTime();
             const now = Date.now();
             timeRemaining = Math.max(0, Math.ceil((endTime - now) / 1000));
-            
+
             if (timeRemaining === 0 && !answerSubmitted) {
                 clearInterval(timerInterval);
                 // Time's up! Submit timeout
                 handleTimeUp();
             }
         };
-        
+
         updateTimer();
         timerInterval = setInterval(updateTimer, 100);
     }
@@ -72,7 +92,7 @@
     function lockAnswer() {
         if (selectedAnswer !== null && !answerSubmitted) {
             answerSubmitted = true;
-            
+
             // Calculate time taken
             let timeTaken = 0;
             if (timer_ends_at && current_round) {
@@ -82,17 +102,21 @@
                 timeTaken = totalTime - remaining;
             }
 
-            live.pushEvent("lock_answer", { 
-                answer: selectedAnswer, 
-                time_ms: Math.round(timeTaken) 
+            live.pushEvent("lock_answer", {
+                answer: selectedAnswer,
+                time_ms: Math.round(timeTaken),
             });
         }
     }
 
     function handleTimeUp() {
         if (!answerSubmitted) {
-            answerSubmitted = true;
-            live.pushEvent("time_up", {});
+            if (selectedAnswer) {
+                lockAnswer();
+            } else {
+                answerSubmitted = true;
+                live.pushEvent("time_up", {});
+            }
         }
     }
 
@@ -103,9 +127,10 @@
 
 <div class="min-h-screen {style.bg} flex flex-col">
     <!-- Header -->
-    <header class="p-4 flex justify-between items-center border-b {style.border}">
+    <header
+        class="p-4 flex justify-between items-center border-b {style.border}"
+    >
         <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-full {style.accent}"></div>
             <div>
                 <h1 class="text-xl font-bold {style.text}">{team.name}</h1>
                 {#if current_round}
@@ -114,7 +139,9 @@
             </div>
         </div>
         <div class="text-right">
-            <div class="text-3xl font-bold {style.text}">{team.total_score}</div>
+            <div class="text-3xl font-bold {style.text}">
+                {team.total_score}
+            </div>
             <div class="text-xs opacity-60">points</div>
         </div>
     </header>
@@ -123,17 +150,19 @@
     <main class="flex-1 flex flex-col p-6">
         {#if game_session.status === "waiting"}
             <div class="flex-1 flex flex-col items-center justify-center">
-                <div class="text-6xl mb-4">🧪</div>
                 <h2 class="text-2xl font-bold {style.text} mb-2">Ready!</h2>
                 <p class="opacity-70">Waiting for game to start...</p>
             </div>
-
         {:else if game_session.status === "in_round" && current_question}
             <!-- Timer -->
             {#if timer_ends_at && !answer_locked}
                 <div class="text-center mb-6">
-                    <div class="text-6xl font-mono font-bold {timeRemaining <= 5 ? 'text-red-500 animate-pulse' : style.text}">
-                        {timeRemaining ?? '--'}
+                    <div
+                        class="text-6xl font-mono font-bold {timeRemaining <= 5
+                            ? 'text-red-500 animate-pulse'
+                            : style.text}"
+                    >
+                        {timeRemaining ?? "--"}
                     </div>
                 </div>
             {/if}
@@ -141,7 +170,11 @@
             <!-- Question -->
             {#if current_question.image_url}
                 <div class="mb-4 flex justify-center">
-                    <img src={current_question.image_url} alt="" class="max-h-40 rounded-lg" />
+                    <img
+                        src={current_question.image_url}
+                        alt=""
+                        class="max-h-40 rounded-lg"
+                    />
                 </div>
             {/if}
 
@@ -157,15 +190,25 @@
                             on:click={() => selectAnswer(i)}
                             disabled={answer_locked || answerSubmitted}
                             class="w-full p-4 rounded-xl text-left transition-all text-lg
-                                {selectedAnswer === i ? style.accent + ' text-white' : 'bg-white ' + style.border + ' border-2'}
-                                {answer_locked || answerSubmitted ? 'opacity-60' : 'hover:shadow-md'}"
+                                {selectedAnswer === i
+                                ? style.accent + ' text-white'
+                                : 'bg-white ' + style.border + ' border-2'}
+                                {answer_locked || answerSubmitted
+                                ? 'opacity-60'
+                                : 'hover:shadow-md'}"
                         >
-                            <span class="font-bold mr-3">{optionLetter(i)}.</span>
+                            <span class="font-bold mr-3"
+                                >{optionLetter(i)}.</span
+                            >
                             {option}
                         </button>
                     {:else}
-                        <div class="w-full p-4 rounded-xl border-2 border-dashed border-gray-200 text-gray-400">
-                            <span class="font-bold mr-3">{optionLetter(i)}.</span>
+                        <div
+                            class="w-full p-4 rounded-xl border-2 border-dashed border-gray-200 text-gray-400"
+                        >
+                            <span class="font-bold mr-3"
+                                >{optionLetter(i)}.</span
+                            >
                             ...
                         </div>
                     {/if}
@@ -188,19 +231,22 @@
                     ✓ Answer Locked
                 </div>
             {/if}
-
         {:else if game_session.status === "round_end"}
             <div class="flex-1 flex flex-col items-center justify-center">
-                <h2 class="text-2xl font-bold {style.text} mb-4">Round Complete!</h2>
-                <div class="text-5xl font-mono font-bold {style.text}">{team.total_score}</div>
+                <h2 class="text-2xl font-bold {style.text} mb-4">
+                    Round Complete!
+                </h2>
+                <div class="text-5xl font-mono font-bold {style.text}">
+                    {team.total_score}
+                </div>
                 <p class="mt-4 opacity-70">Waiting for next round...</p>
             </div>
-
         {:else if game_session.status === "finished"}
             <div class="flex-1 flex flex-col items-center justify-center">
-                <div class="text-6xl mb-4">🏆</div>
                 <h2 class="text-3xl font-bold {style.text} mb-2">Game Over!</h2>
-                <div class="text-5xl font-mono font-bold {style.text}">{team.total_score}</div>
+                <div class="text-5xl font-mono font-bold {style.text}">
+                    {team.total_score}
+                </div>
             </div>
         {/if}
     </main>
@@ -210,8 +256,12 @@
         <div class="flex justify-around">
             {#each all_teams as t}
                 <div class="text-center px-3">
-                    <div class="text-xs opacity-60">{t.name.charAt(0)}</div>
-                    <div class="font-mono font-bold {t.id === team.id ? style.text : 'text-gray-600'}">
+                    <div class="text-xs opacity-60">{t.name}</div>
+                    <div
+                        class="font-mono font-bold {t.id === team.id
+                            ? style.text
+                            : 'text-gray-600'}"
+                    >
                         {t.total_score}
                     </div>
                 </div>

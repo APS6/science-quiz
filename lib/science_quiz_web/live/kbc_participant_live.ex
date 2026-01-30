@@ -12,11 +12,15 @@ defmodule ScienceQuizWeb.KbcParticipantLive do
     ~H"""
     <%= case @session.status do %>
       <% "waiting" -> %>
-        <div class="h-screen w-full grid place-items-center bg-[#14533C]">
-          <img src="/images/banner.png" alt="Science Quiz" />
+        <div class="h-screen w-full grid place-items-center bg-blue-950">
+          <div class="flex flex-col items-center">
+            <img src="/images/dpslogo.png" alt="DPS logo" width="130" />
+            <h1 class="text-9xl font-bold text-white mb-4">Science Quiz</h1>
+            <h2 class="text-8xl font-bold text-white">2025-26</h2>
+          </div>
         </div>
       <% "finished" -> %>
-        <div class="h-screen w-full flex flex-col items-center justify-center gap-4 bg-[#14533C]">
+        <div class="h-screen w-full flex flex-col items-center justify-center gap-4 bg-blue-950">
           <h1 class="text-6xl font-bold text-white">Your score</h1>
           <span class="text-9xl font-bold text-white">{@session.score}</span>
         </div>

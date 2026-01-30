@@ -161,10 +161,10 @@
 </script>
 
 <div
-    class="h-screen w-full text-black bg-[#14533C] flex flex-col items-center justify-between py-12"
+    class="h-screen w-full text-black bg-blue-950 flex flex-col items-center justify-between py-12"
 >
     <div
-        class="fixed right-8 top-8 text-3xl font-bold text-white bg-green-500 rounded-lg p-2"
+        class="fixed right-8 top-8 text-3xl font-bold text-white bg-blue-500 rounded-lg p-2"
     >
         {session.score}
     </div>
@@ -196,11 +196,17 @@
                 class="max-h-[30vh]"
             />
         {:else}
-            <img src="/images/dpslogo.png" alt="DPS Mathematics day quiz" />
+            <div class="flex items-center gap-4">
+                <img src="/images/dpslogo.png" alt="DPS logo" width="120" />
+                <div class="">
+                    <h2 class="text-5xl text-white font-bold">Science Quiz</h2>
+                    <h3 class="text-4xl text-white font-bold">2025-26</h3>
+                </div>
+            </div>
         {/if}
     </div>
     <div class="w-full px-12">
-        <div class="flex items-baseline justify-between w-full px-4">
+        <div class="flex items-baseline justify-between w-full">
             <div class="pb-2">
                 <div class="bg-neutral-200 text-3xl font-semibold p-2 rounded">
                     Q{current_question.position}
@@ -248,11 +254,11 @@
                     {current_question.content}
                 </div>
             </div>
-            <div class="flex flex-wrap justify-center gap-4 mt-4">
+            <div class="grid grid-cols-2 justify-center gap-4 mt-4">
                 {#each current_question.options as option, i}
                     {#if i < revealed_count}
                         <button
-                            class={` w-[calc(50%-16px)] flex max-h-[min(120px,12vh)] ${disabled_options.some((x) => x == i) ? "opacity-30" : ""}`}
+                            class={`flex max-h-[min(120px,12vh)] ${disabled_options.some((x) => x == i) ? "opacity-30" : ""}`}
                         >
                             <div
                                 class={`flex-1 text-4xl font-medium flex items-center border-4 border-black rounded-lg min-h-[min(120px,12vh)]  ${answer_revealed ? (i == current_question.correct_answer ? "bg-green-400" : selected_answer == i ? "bg-red-400" : "bg-neutral-200") : "bg-neutral-200"} `}
@@ -265,7 +271,7 @@
                         </button>
                     {:else}
                         <div
-                            class="w-[calc(50%-16px)] flex max-h-[min(120px,12vh)] items-center justify-center bg-neutral-400/50 rounded-lg border-4 border-black text-4xl font-medium p-6"
+                            class="flex max-h-[min(120px,12vh)] items-center justify-center bg-neutral-400/50 rounded-lg border-4 border-black text-4xl font-medium p-6"
                         >
                             <span class="pl-4 font-semibold"
                                 >{String.fromCharCode(65 + i)}:</span

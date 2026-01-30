@@ -11,11 +11,16 @@ defmodule ScienceQuizWeb.KbcHostLive do
     ~H"""
     <%= case @session.status do %>
       <% "waiting" -> %>
-        <div class="h-screen w-full grid place-items-center bg-[#14533C]">
-          <button class="btn-xl btn" phx-click="start_quiz">Start the Quiz</button>
+        <div class="h-screen w-full grid place-items-center bg-blue-950">
+          <button
+            class="p-6 text-2xl font-bold rounded-xl bg-blue-800 text-white "
+            phx-click="start_quiz"
+          >
+            Start the Quiz
+          </button>
         </div>
       <% "finished" -> %>
-        <div class="h-screen w-full flex flex-col items-center justify-center gap-4 bg-[#14533C]">
+        <div class="h-screen w-full flex flex-col items-center justify-center gap-4 bg-blue-950">
           <h1 class="text-6xl font-bold text-white">Final Score</h1>
           <span class="text-9xl font-bold text-white">{@session.score}</span>
         </div>
