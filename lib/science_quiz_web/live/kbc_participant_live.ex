@@ -32,7 +32,8 @@ defmodule ScienceQuizWeb.KbcParticipantLive do
               timer_ends_at: @timer_ends_at,
               timer_stopped: @timer_stopped,
               exact_time_remaining: @exact_time_remaining,
-              answer_revealed: @answer_revealed
+              answer_revealed: @answer_revealed,
+              revealed_count: @revealed_count
             }
           }
           socket={@socket}
@@ -67,7 +68,8 @@ defmodule ScienceQuizWeb.KbcParticipantLive do
      |> assign(:timer_ends_at, nil)
      |> assign(:timer_stopped, true)
      |> assign(:exact_time_remaining, nil)
-     |> assign(:answer_revealed, false), layout: false}
+     |> assign(:answer_revealed, false)
+     |> assign(:revealed_count, 0), layout: false}
   end
 
   @impl true
@@ -83,7 +85,8 @@ defmodule ScienceQuizWeb.KbcParticipantLive do
      |> assign(:selected_answer, nil)
      |> assign(:timer_stopped, timer_stopped)
      |> assign(:exact_time_remaining, current_question.time * 1000)
-     |> assign(:answer_revealed, false)}
+     |> assign(:answer_revealed, false)
+     |> assign(:revealed_count, 0)}
   end
 
   def handle_info({:update_session, params}, socket) do
@@ -144,6 +147,10 @@ defmodule ScienceQuizWeb.KbcParticipantLive do
      socket
      |> assign(:timer_ends_at, timer_ends_at)
      |> assign(:timer_stopped, false)}
+  end
+
+  def handle_info({:reveal_option, %{revealed_count: revealed_count}}, socket) do
+    {:noreply, assign(socket, :revealed_count, revealed_count)}
   end
 
   def handle_info(_msg, socket) do

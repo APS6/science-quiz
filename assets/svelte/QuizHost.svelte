@@ -12,6 +12,7 @@
     let answerLocked = false;
     let timeRemaining = null;
     let timerInterval;
+    let revealedCount = 0; // How many options are revealed (0 = none, 4 = all)
 
     $: if (timer_ends_at && current_question && !timerStopped) {
         if (timerInterval) clearInterval(timerInterval);
@@ -41,8 +42,29 @@
             answerLocked = false;
             timerStopped = true;
             timeRemaining = null;
+            revealedCount = 0; // Reset for next question
         });
     }
+
+    function revealNextOption() {
+        if (revealedCount < current_question.options.length) {
+            revealedCount++;
+            live.pushEvent(
+                "reveal_option",
+                { revealed_count: revealedCount },
+                () => {},
+            );
+
+            // Auto-start timer when all options are revealed
+            if (
+                revealedCount === current_question.options.length &&
+                timerStopped
+            ) {
+                toggleTimer();
+            }
+        }
+    }
+
     function useLifeline(lifeline) {
         live.pushEvent("use_lifeline", { lifeline }, () => {});
     }
@@ -146,44 +168,6 @@
                         ></span>
                     {/if}
                 </button>
-
-                <button
-                    disabled={session.lifeline_2_used}
-                    on:click={() => useLifeline("audience_poll")}
-                    class={`bg-neutral-300 p-3 rounded relative `}
-                    ><svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="44"
-                        height="44"
-                        viewBox="0 0 24 24"
-                        ><!-- Icon from Akar Icons by Arturo Wibawa - https://github.com/artcoholic/akar-icons/blob/master/LICENSE --><g
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            ><path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="m16.719 19.752l-.64-5.124A3 3 0 0 0 13.101 12h-2.204a3 3 0 0 0-2.976 2.628l-.641 5.124A2 2 0 0 0 9.266 22h5.468a2 2 0 0 0 1.985-2.248"
-                            /><circle cx="12" cy="5" r="3" /><circle
-                                cx="4"
-                                cy="9"
-                                r="2"
-                            /><circle cx="20" cy="9" r="2" /><path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M4 14h-.306a2 2 0 0 0-1.973 1.671l-.333 2A2 2 0 0 0 3.361 20H7m13-6h.306a2 2 0 0 1 1.973 1.671l.333 2A2 2 0 0 1 20.639 20H17"
-                            /></g
-                        ></svg
-                    >
-                    {#if session.lifeline_2_used}
-                        <span
-                            class="absolute top-0 left-1/2 h-16 w-1 bg-red-500 -translate-x-1/2 rotate-45"
-                        ></span>
-                        <span
-                            class="absolute top-0 left-1/2 h-16 w-1 bg-red-500 -translate-x-1/2 -rotate-45"
-                        ></span>
-                    {/if}</button
-                >
             </div>
         </div>
         <div>
@@ -196,39 +180,64 @@
             </div>
             <div class="flex flex-wrap gap-4 mt-4">
                 {#each current_question.options as option, i}
-                    <button
-                        on:click={() => !answerLocked && selectAnswer(i)}
-                        disabled={answerLocked ||
-                            disabled_options.some((x) => x == i)}
-                        class={`w-[calc(50%-16px)] flex items-center justify-center text-4xl font-medium p-6 rounded-lg border-4 border-black transition-all min-h-[min(120px,12vh)] ${
-                            disabled_options.some((x) => x == i)
-                                ? "opacity-30 bg-neutral-200"
-                                : answerLocked
-                                  ? i == current_question.correct_answer
-                                      ? "bg-green-400"
-                                      : selectedAnswer == i
-                                        ? "bg-red-400"
-                                        : "bg-neutral-200"
-                                  : selectedAnswer == i
-                                    ? "bg-indigo-400"
-                                    : "bg-neutral-200 hover:bg-neutral-300"
-                        }`}
-                    >
-                        <span class="pl-4 font-semibold"
-                            >{String.fromCharCode(65 + i)}:</span
+                    {#if i < revealedCount}
+                        <button
+                            on:click={() => !answerLocked && selectAnswer(i)}
+                            disabled={answerLocked ||
+                                disabled_options.some((x) => x == i) ||
+                                (revealedCount > 0 && i >= revealedCount)}
+                            class={`w-[calc(50%-16px)] flex items-center justify-center text-4xl font-medium p-6 rounded-lg border-4 border-black transition-all min-h-[min(120px,12vh)] ${
+                                revealedCount > 0 && i >= revealedCount
+                                    ? "opacity-0"
+                                    : disabled_options.some((x) => x == i)
+                                      ? "opacity-30 bg-neutral-200"
+                                      : answerLocked
+                                        ? i == current_question.correct_answer
+                                            ? "bg-green-400"
+                                            : selectedAnswer == i
+                                              ? "bg-red-400"
+                                              : "bg-neutral-200"
+                                        : selectedAnswer == i
+                                          ? "bg-indigo-400"
+                                          : "bg-neutral-200 hover:bg-neutral-300"
+                            }`}
                         >
-                        <span class="flex-1 text-center">{option}</span>
-                    </button>
+                            <span class="pl-4 font-semibold"
+                                >{String.fromCharCode(65 + i)}:</span
+                            >
+                            <span class="flex-1 text-center">{option}</span>
+                        </button>
+                    {:else}
+                        <div
+                            class="w-[calc(50%-16px)] flex items-center justify-center text-4xl font-medium p-6 rounded-lg border-4 border-black transition-all min-h-[min(120px,12vh)] bg-neutral-400 opacity-50"
+                        >
+                            <span class="pl-4 font-semibold"
+                                >{String.fromCharCode(65 + i)}:</span
+                            >
+                            <span class="flex-1 text-center"></span>
+                        </div>
+                    {/if}
                 {/each}
             </div>
         </div>
         <div class="flex justify-center gap-4 mt-6">
-            <button
-                on:click={() => toggleTimer()}
-                class="bg-yellow-500 hover:bg-yellow-600 text-black font-semibold py-3 px-8 rounded-lg border-4 border-black transition-all"
-            >
-                {timerStopped ? "Resume" : "Stop"} Timer
-            </button>
+            {#if revealedCount < current_question.options.length}
+                <button
+                    on:click={() => revealNextOption()}
+                    class="bg-purple-500 hover:bg-purple-600 text-white font-semibold py-3 px-8 rounded-lg border-4 border-black transition-all"
+                >
+                    Reveal Next ({revealedCount}/{current_question.options
+                        .length})
+                </button>
+            {:else}
+                <button
+                    on:click={() => toggleTimer()}
+                    class="bg-yellow-500 hover:bg-yellow-600 text-black font-semibold py-3 px-8 rounded-lg border-4 border-black transition-all"
+                >
+                    {timerStopped ? "Resume" : "Stop"} Timer
+                </button>
+            {/if}
+
             {#if selectedAnswer != null && !answerLocked}
                 <button
                     on:click={() => lockAnswer()}

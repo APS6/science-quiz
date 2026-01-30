@@ -214,6 +214,16 @@ defmodule ScienceQuizWeb.KbcHostLive do
     end
   end
 
+  def handle_event("reveal_option", %{"revealed_count" => revealed_count}, socket) do
+    Phoenix.PubSub.broadcast(
+      ScienceQuiz.PubSub,
+      "quiz_session:#{socket.assigns.session.id}",
+      {:reveal_option, %{revealed_count: revealed_count}}
+    )
+
+    {:noreply, socket}
+  end
+
   def handle_event("stop_timer", %{"time_remaining" => time_remaining}, socket) do
     Phoenix.PubSub.broadcast(
       ScienceQuiz.PubSub,

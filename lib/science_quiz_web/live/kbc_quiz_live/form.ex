@@ -67,7 +67,7 @@ defmodule ScienceQuizWeb.KbcQuizLive.Form do
                           phx-blur="update_question_field"
                           phx-value-index={q_index}
                           phx-value-field="time"
-                          class="w-16 rounded-lg border-gray-300 text-sm text-center"
+                          class="w-16 rounded-lg border-gray-300 text-sm text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                           min="5"
                         />
                         <span class="text-sm text-gray-500">sec</span>
@@ -80,7 +80,7 @@ defmodule ScienceQuizWeb.KbcQuizLive.Form do
                           phx-blur="update_question_field"
                           phx-value-index={q_index}
                           phx-value-field="points"
-                          class="w-16 rounded-lg border-gray-300 text-sm text-center"
+                          class="w-16 rounded-lg border-gray-300 text-sm text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                           min="1"
                         />
                       </div>
