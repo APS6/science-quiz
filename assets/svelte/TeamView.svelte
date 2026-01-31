@@ -25,31 +25,39 @@
         timeRemaining = null;
     }
 
-    // House colors with tints
+    // House colors - dark theme versions
     const houseStyles = {
         ganges: {
-            bg: "bg-red-50",
-            accent: "bg-red-500",
-            text: "text-red-800",
-            border: "border-red-300",
+            bg: "bg-red-900",
+            accent: "bg-red-600",
+            accentHover: "hover:bg-red-700",
+            text: "text-red-400",
+            border: "border-red-600",
+            headerBg: "bg-red-950",
         },
         satluj: {
-            bg: "bg-green-50",
-            accent: "bg-green-500",
-            text: "text-green-800",
-            border: "border-green-300",
+            bg: "bg-green-900",
+            accent: "bg-green-600",
+            accentHover: "hover:bg-green-700",
+            text: "text-green-400",
+            border: "border-green-600",
+            headerBg: "bg-green-950",
         },
         chenab: {
-            bg: "bg-yellow-50",
-            accent: "bg-yellow-500",
-            text: "text-yellow-800",
-            border: "border-yellow-300",
+            bg: "bg-yellow-900",
+            accent: "bg-yellow-600",
+            accentHover: "hover:bg-yellow-700",
+            text: "text-yellow-400",
+            border: "border-yellow-500",
+            headerBg: "bg-yellow-950",
         },
         yamuna: {
-            bg: "bg-blue-50",
-            accent: "bg-blue-500",
-            text: "text-blue-800",
-            border: "border-blue-300",
+            bg: "bg-blue-900",
+            accent: "bg-blue-600",
+            accentHover: "hover:bg-blue-700",
+            text: "text-blue-400",
+            border: "border-blue-600",
+            headerBg: "bg-blue-950",
         },
     };
 
@@ -125,16 +133,17 @@
     }
 </script>
 
-<div class="min-h-screen {style.bg} flex flex-col">
-    <!-- Header -->
+<div class="min-h-screen bg-slate-950 flex flex-col text-white">
+    <!-- Header with house color -->
     <header
-        class="p-4 flex justify-between items-center border-b {style.border}"
+        class="p-4 flex justify-between items-center border-b {style.border} {style.headerBg}"
     >
         <div class="flex items-center gap-3">
+            <div class="w-2 h-10 rounded {style.accent}"></div>
             <div>
                 <h1 class="text-xl font-bold {style.text}">{team.name}</h1>
                 {#if current_round}
-                    <p class="text-sm opacity-70">{current_round.name}</p>
+                    <p class="text-sm text-slate-400">{current_round.name}</p>
                 {/if}
             </div>
         </div>
@@ -142,7 +151,7 @@
             <div class="text-3xl font-bold {style.text}">
                 {team.total_score}
             </div>
-            <div class="text-xs opacity-60">points</div>
+            <div class="text-xs text-slate-500">points</div>
         </div>
     </header>
 
@@ -151,7 +160,7 @@
         {#if game_session.status === "waiting"}
             <div class="flex-1 flex flex-col items-center justify-center">
                 <h2 class="text-2xl font-bold {style.text} mb-2">Ready!</h2>
-                <p class="opacity-70">Waiting for game to start...</p>
+                <p class="text-slate-400">Waiting for game to start...</p>
             </div>
         {:else if game_session.status === "in_round" && current_question}
             <!-- Timer -->
@@ -178,7 +187,7 @@
                 </div>
             {/if}
 
-            <div class="text-xl font-medium text-center mb-6 {style.text}">
+            <div class="text-xl font-medium text-center mb-6 text-white">
                 {current_question.content}
             </div>
 
@@ -189,22 +198,22 @@
                         <button
                             on:click={() => selectAnswer(i)}
                             disabled={answer_locked || answerSubmitted}
-                            class="w-full p-4 rounded-xl text-left transition-all text-lg
+                            class="w-full p-4 rounded-xl text-left transition-all text-lg border-2
                                 {selectedAnswer === i
-                                ? style.accent + ' text-white'
-                                : 'bg-white ' + style.border + ' border-2'}
+                                ? 'bg-slate-600 text-white border-slate-400'
+                                : 'bg-slate-800 border-slate-700 text-white'}
                                 {answer_locked || answerSubmitted
                                 ? 'opacity-60'
-                                : 'hover:shadow-md'}"
+                                : 'hover:border-slate-500'}"
                         >
-                            <span class="font-bold mr-3"
+                            <span class="font-bold mr-3 {style.text}"
                                 >{optionLetter(i)}.</span
                             >
                             {option}
                         </button>
                     {:else}
                         <div
-                            class="w-full p-4 rounded-xl border-2 border-dashed border-gray-200 text-gray-400"
+                            class="w-full p-4 rounded-xl border-2 border-dashed border-slate-700 text-slate-600"
                         >
                             <span class="font-bold mr-3"
                                 >{optionLetter(i)}.</span
@@ -219,27 +228,27 @@
             {#if selectedAnswer !== null && !answer_locked && !answerSubmitted && revealed_count >= current_question.options.length}
                 <button
                     on:click={lockAnswer}
-                    class="mt-6 w-full py-4 {style.accent} text-white rounded-xl text-xl font-bold
-                        hover:opacity-90 transition-all transform hover:scale-[1.02]"
+                    class="mt-6 w-full py-4 bg-cyan-700 hover:bg-cyan-600 text-white rounded-xl text-xl font-bold
+                        transition-all transform hover:scale-[1.02]"
                 >
                     Lock Answer
                 </button>
             {/if}
 
             {#if answer_locked || answerSubmitted}
-                <div class="mt-6 text-center text-xl {style.text} opacity-80">
+                <div class="mt-6 text-center text-xl text-green-400">
                     ✓ Answer Locked
                 </div>
             {/if}
         {:else if game_session.status === "round_end"}
             <div class="flex-1 flex flex-col items-center justify-center">
                 <h2 class="text-2xl font-bold {style.text} mb-4">
-                    Round Complete!
+                    Module Complete!
                 </h2>
                 <div class="text-5xl font-mono font-bold {style.text}">
                     {team.total_score}
                 </div>
-                <p class="mt-4 opacity-70">Waiting for next round...</p>
+                <p class="mt-4 text-slate-400">Waiting for next module...</p>
             </div>
         {:else if game_session.status === "finished"}
             <div class="flex-1 flex flex-col items-center justify-center">
@@ -252,15 +261,16 @@
     </main>
 
     <!-- Mini scoreboard footer -->
-    <footer class="p-3 border-t {style.border} bg-white/50">
+    <footer class="p-3 border-t border-slate-800 bg-slate-900">
         <div class="flex justify-around">
             {#each all_teams as t}
+                {@const tStyle = houseStyles[t.house] || houseStyles.ganges}
                 <div class="text-center px-3">
-                    <div class="text-xs opacity-60">{t.name}</div>
+                    <div class="text-xs {tStyle.text}">{t.name}</div>
                     <div
                         class="font-mono font-bold {t.id === team.id
-                            ? style.text
-                            : 'text-gray-600'}"
+                            ? 'text-white'
+                            : 'text-slate-500'}"
                     >
                         {t.total_score}
                     </div>

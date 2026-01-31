@@ -11,18 +11,44 @@ defmodule ScienceQuizWeb.KbcHostLive do
     ~H"""
     <%= case @session.status do %>
       <% "waiting" -> %>
-        <div class="h-screen w-full grid place-items-center bg-blue-950">
-          <button
-            class="p-6 text-2xl font-bold rounded-xl bg-blue-800 text-white "
-            phx-click="start_quiz"
+        <div class="h-screen w-full relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
+          <div
+            class="fixed inset-0 opacity-10 pointer-events-none"
+            style="background-image: linear-gradient(90deg, transparent 98%, rgba(34, 211, 238, 0.3) 98%), linear-gradient(0deg, transparent 98%, rgba(34, 211, 238, 0.3) 98%); background-size: 60px 60px;"
           >
-            Start the Quiz
-          </button>
+          </div>
+          <div class="h-full flex flex-col items-center justify-center gap-8 relative z-10">
+            <img src="/images/dpslogo.png" alt="DPS logo" width="120" class="drop-shadow-lg" />
+            <h1 class="text-8xl font-bold text-white tracking-wider drop-shadow-[0_0_30px_rgba(34,211,238,0.5)]">
+              SCIENCE QUIZ
+            </h1>
+            <h2 class="text-5xl text-cyan-300 font-light tracking-widest">2025-26</h2>
+            <button
+              class="mt-8 px-12 py-5 text-xl font-bold tracking-wider bg-gradient-to-r from-cyan-700 to-cyan-600 border-2 border-cyan-400 rounded-lg shadow-lg shadow-cyan-500/30 hover:shadow-cyan-500/50 hover:-translate-y-1 transition-all text-white"
+              phx-click="start_quiz"
+            >
+              INITIALIZE QUIZ
+            </button>
+          </div>
         </div>
       <% "finished" -> %>
-        <div class="h-screen w-full flex flex-col items-center justify-center gap-4 bg-blue-950">
-          <h1 class="text-6xl font-bold text-white">Final Score</h1>
-          <span class="text-9xl font-bold text-white">{@session.score}</span>
+        <div class="h-screen w-full relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
+          <div
+            class="fixed inset-0 opacity-10 pointer-events-none"
+            style="background-image: linear-gradient(90deg, transparent 98%, rgba(34, 211, 238, 0.3) 98%), linear-gradient(0deg, transparent 98%, rgba(34, 211, 238, 0.3) 98%); background-size: 60px 60px;"
+          >
+          </div>
+          <div class="h-full flex flex-col items-center justify-center gap-6 relative z-10">
+            <div class="text-cyan-400 uppercase tracking-[0.3em] text-lg">Analysis Complete</div>
+            <h1 class="text-6xl font-bold text-white tracking-wider drop-shadow-[0_0_30px_rgba(34,211,238,0.5)]">
+              FINAL SCORE
+            </h1>
+            <div class="mt-8 bg-black/40 border-2 border-cyan-400 rounded-2xl px-16 py-8 backdrop-blur-sm">
+              <span class="text-9xl font-mono font-bold text-white drop-shadow-[0_0_20px_rgba(34,211,238,0.5)]">
+                {@session.score}
+              </span>
+            </div>
+          </div>
         </div>
       <% "in_progress" -> %>
         <.svelte
