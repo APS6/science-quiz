@@ -9,8 +9,9 @@ defmodule ScienceQuiz.Games do
   alias ScienceQuiz.Quizzes.{Quiz, Round, Question}
 
   # Scoring constants
-  # Bonus points for 1st, 2nd, 3rd, 4th place
-  @rank_bonus [5, 3, 1, 0]
+  # Time penalty: no penalty under 10 seconds, then -1 for every 5 seconds after
+  @grace_period_sec 10
+  @penalty_interval_sec 5
 
   # ============================================
   # Game Session Functions
@@ -235,23 +236,20 @@ defmodule ScienceQuiz.Games do
   def submit_answer(%Team{} = team, %Question{} = question, selected_answer, time_ms) do
     is_correct = question.correct_answer == selected_answer
 
-    # Calculate points immediately
-    base_points = if is_correct, do: question.points, else: 0
+    # Calculate points: question points minus time penalty
+    # No penalty under 10 seconds, then -1 for 10-15s, -2 for 15-20s, etc.
+    points_earned =
+      if is_correct and time_ms do
+        time_sec = time_ms / 1000
+        penalty_time = max(time_sec - @grace_period_sec, 0)
 
-    # Get rank bonus based on how many correct answers came before
-    rank =
-      if is_correct do
-        TeamAnswer
-        |> join(:inner, [ta], t in Team, on: ta.team_id == t.id)
-        |> where([ta, t], t.game_session_id == ^team.game_session_id)
-        |> where([ta], ta.question_id == ^question.id and ta.is_correct == true)
-        |> Repo.aggregate(:count)
+        penalty =
+          trunc(penalty_time / @penalty_interval_sec) + if penalty_time > 0, do: 1, else: 0
+
+        max(question.points - penalty, 0)
       else
-        nil
+        0
       end
-
-    bonus = if rank, do: Enum.at(@rank_bonus, rank, 0), else: 0
-    points_earned = base_points + bonus
 
     {:ok, team_answer} =
       %TeamAnswer{}
@@ -278,7 +276,6 @@ defmodule ScienceQuiz.Games do
       is_correct: is_correct,
       time_ms: time_ms,
       points_earned: points_earned,
-      rank: if(rank, do: rank + 1, else: nil),
       new_total: team.total_score + points_earned
     }
 
