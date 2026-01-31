@@ -1,16 +1,28 @@
 // Quiz sound files
 const SOUNDS = {
+  correct: "/sounds/kbc/correct.mp3",
+  wrong: "/sounds/kbc/wrong.mp3",
+  bg: "/sounds/kbc/bg.mp3",
+  timer: "/sounds/kbc/timer.mp3",
+  beforeLevel: "/sounds/kbc/before_level.mp3",
+};
+
+// Team quiz sound files
+const QUIZ_SOUNDS = {
+  countdown: "/sounds/quiz/30s-countdown.mp3",
   correct: "/sounds/quiz/correct.mp3",
   wrong: "/sounds/quiz/wrong.mp3",
-  bg: "/sounds/quiz/bg.mp3",
-  timer: "/sounds/quiz/timer.mp3",
-  beforeLevel: "/sounds/quiz/before_level.mp3",
+  newQuestion: "/sounds/quiz/new-question.mp3",
+  roundComplete: "/sounds/quiz/round-complete.mp3",
 };
 
 // Audio instances for looping/continuous sounds
 let bgAudio = null;
 let timerAudio = null;
 let beforeLevelAudio = null;
+
+// Team quiz audio instances
+let quizCountdownAudio = null;
 
 function createAudio(src, options = {}) {
   const audio = new Audio(src);
@@ -79,4 +91,46 @@ export function stopAllSounds() {
   stopBgMusic();
   stopTimerSound();
   stopBeforeLevelSound();
+  stopQuizCountdown();
 }
+
+// ============================================
+// Team Quiz Sounds
+// ============================================
+
+export function playQuizCountdown() {
+  stopQuizCountdown();
+  quizCountdownAudio = createAudio(QUIZ_SOUNDS.countdown, { volume: 0.6 });
+  quizCountdownAudio
+    .play()
+    .catch((e) => console.warn("Could not play countdown sound:", e));
+}
+
+export function stopQuizCountdown() {
+  if (quizCountdownAudio) {
+    quizCountdownAudio.pause();
+    quizCountdownAudio.currentTime = 0;
+    quizCountdownAudio = null;
+  }
+}
+
+export function playQuizCorrect() {
+  const audio = createAudio(QUIZ_SOUNDS.correct, { volume: 0.7 });
+  audio.play().catch((e) => console.warn("Could not play quiz correct sound:", e));
+}
+
+export function playQuizWrong() {
+  const audio = createAudio(QUIZ_SOUNDS.wrong, { volume: 0.7 });
+  audio.play().catch((e) => console.warn("Could not play quiz wrong sound:", e));
+}
+
+export function playNewQuestion() {
+  const audio = createAudio(QUIZ_SOUNDS.newQuestion, { volume: 0.6 });
+  audio.play().catch((e) => console.warn("Could not play new question sound:", e));
+}
+
+export function playRoundComplete() {
+  const audio = createAudio(QUIZ_SOUNDS.roundComplete, { volume: 0.7 });
+  audio.play().catch((e) => console.warn("Could not play round complete sound:", e));
+}
+

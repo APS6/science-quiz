@@ -1,5 +1,13 @@
 <script>
     import { onDestroy } from "svelte";
+    import {
+        playQuizCountdown,
+        stopQuizCountdown,
+        playQuizCorrect,
+        playQuizWrong,
+        playNewQuestion,
+        playRoundComplete,
+    } from "../js/sounds.js";
 
     export let live;
     export let game_session;
@@ -9,9 +17,13 @@
     export let timer_ends_at;
     export let teams;
     export let answers = [];
+    export let show_controls = true;
+    export let enable_sounds = false;
 
     let timeRemaining = null;
     let timerInterval;
+    let lastQuestionId = null;
+    let countdownPlaying = false;
 
     const houseColors = {
         ganges: {
@@ -40,7 +52,55 @@
         },
     };
 
-    $: if (timer_ends_at) {
+    // Play new question sound when question changes
+    $: if (
+        enable_sounds &&
+        current_question &&
+        current_question.id !== lastQuestionId
+    ) {
+        lastQuestionId = current_question.id;
+        stopQuizCountdown();
+        countdownPlaying = false;
+        playNewQuestion();
+    }
+
+    // Play countdown when timer starts
+    $: if (
+        enable_sounds &&
+        timer_ends_at &&
+        !countdownPlaying &&
+        answers.length < 4
+    ) {
+        countdownPlaying = true;
+        playQuizCountdown();
+    }
+
+    // Only stop countdown sound when all 4 teams have answered early
+    $: if (enable_sounds && answers.length >= 4 && countdownPlaying) {
+        stopQuizCountdown();
+        countdownPlaying = false;
+    }
+
+    // Play correct/wrong sounds when answers come in
+    $: if (enable_sounds && answers.length > 0) {
+        const latestAnswer = answers[answers.length - 1];
+        if (latestAnswer) {
+            if (latestAnswer.is_correct) {
+                playQuizCorrect();
+            } else if (!latestAnswer.timed_out) {
+                playQuizWrong();
+            }
+        }
+    }
+
+    // Play round complete sound
+    $: if (enable_sounds && game_session?.status === "round_end") {
+        countdownPlaying = false;
+        playRoundComplete();
+    }
+
+    // Timer management
+    $: if (timer_ends_at && answers.length < 4) {
         if (timerInterval) clearInterval(timerInterval);
         const updateTimer = () => {
             const endTime = new Date(timer_ends_at).getTime();
@@ -49,12 +109,19 @@
         };
         updateTimer();
         timerInterval = setInterval(updateTimer, 100);
-    } else {
+    } else if (!timer_ends_at || answers.length >= 4) {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
         timeRemaining = null;
     }
 
     onDestroy(() => {
         if (timerInterval) clearInterval(timerInterval);
+        if (enable_sounds) {
+            stopQuizCountdown();
+        }
     });
 
     function revealOption() {
@@ -157,12 +224,20 @@
             <h2 class="text-6xl font-light mb-12 text-cyan-300 tracking-widest">
                 2025-26
             </h2>
-            <button
-                on:click={startGame}
-                class="px-12 py-5 text-xl font-bold tracking-wider bg-gradient-to-r from-cyan-700 to-cyan-600 border-2 border-cyan-400 rounded-lg shadow-lg shadow-cyan-500/30 hover:shadow-cyan-500/50 hover:-translate-y-1 transition-all"
-            >
-                INITIALIZE
-            </button>
+            {#if show_controls}
+                <button
+                    on:click={startGame}
+                    class="px-12 py-5 text-xl font-bold tracking-wider bg-gradient-to-r from-cyan-700 to-cyan-600 border-2 border-cyan-400 rounded-lg shadow-lg shadow-cyan-500/30 hover:shadow-cyan-500/50 hover:-translate-y-1 transition-all"
+                >
+                    INITIALIZE
+                </button>
+            {:else}
+                <div
+                    class="px-12 py-5 text-xl font-semibold tracking-wider text-cyan-300/70"
+                >
+                    Waiting for host to start...
+                </div>
+            {/if}
         </div>
     {:else if game_session.status === "in_round"}
         <div class="flex h-screen relative z-10">
@@ -291,23 +366,25 @@
                         {/if}
                     </div>
 
-                    {#if !timer_ends_at}
-                        <button
-                            on:click={revealOption}
-                            class="w-fit mx-auto px-8 py-4 font-semibold tracking-wide bg-gradient-to-r from-cyan-700 to-cyan-600 border-2 border-cyan-400 rounded-lg shadow-lg shadow-cyan-500/30 hover:shadow-cyan-500/50 transition-all"
-                        >
-                            Reveal Option ({revealed_count}/{current_question
-                                ?.options?.length || 4})
-                        </button>
-                    {/if}
+                    {#if show_controls}
+                        {#if !timer_ends_at}
+                            <button
+                                on:click={revealOption}
+                                class="w-fit mx-auto px-8 py-4 font-semibold tracking-wide bg-gradient-to-r from-cyan-700 to-cyan-600 border-2 border-cyan-400 rounded-lg shadow-lg shadow-cyan-500/30 hover:shadow-cyan-500/50 transition-all"
+                            >
+                                Reveal Option ({revealed_count}/{current_question
+                                    ?.options?.length || 4})
+                            </button>
+                        {/if}
 
-                    {#if answers.length >= 4}
-                        <button
-                            on:click={nextQuestion}
-                            class="w-fit mx-auto mt-6 px-10 py-5 font-bold tracking-wider bg-gradient-to-r from-cyan-700 to-cyan-600 border-2 border-cyan-400 rounded-lg shadow-lg shadow-cyan-500/30 hover:shadow-cyan-500/50 transition-all"
-                        >
-                            Next Question →
-                        </button>
+                        {#if answers.length >= 4}
+                            <button
+                                on:click={nextQuestion}
+                                class="w-fit mx-auto mt-6 px-10 py-5 font-bold tracking-wider bg-gradient-to-r from-cyan-700 to-cyan-600 border-2 border-cyan-400 rounded-lg shadow-lg shadow-cyan-500/30 hover:shadow-cyan-500/50 transition-all"
+                            >
+                                Next Question →
+                            </button>
+                        {/if}
                     {/if}
                 </div>
             </div>
@@ -384,12 +461,20 @@
                 {/each}
             </div>
 
-            <button
-                on:click={nextRound}
-                class="px-10 py-5 text-xl font-bold tracking-wider bg-gradient-to-r from-cyan-700 to-cyan-600 border-2 border-cyan-400 rounded-lg shadow-lg shadow-cyan-500/30 hover:shadow-cyan-500/50 transition-all"
-            >
-                Next Module →
-            </button>
+            {#if show_controls}
+                <button
+                    on:click={nextRound}
+                    class="px-10 py-5 text-xl font-bold tracking-wider bg-gradient-to-r from-cyan-700 to-cyan-600 border-2 border-cyan-400 rounded-lg shadow-lg shadow-cyan-500/30 hover:shadow-cyan-500/50 transition-all"
+                >
+                    Next Module →
+                </button>
+            {:else}
+                <div
+                    class="px-10 py-5 text-xl font-semibold tracking-wider text-cyan-300/70"
+                >
+                    Waiting for host to continue...
+                </div>
+            {/if}
         </div>
     {:else if game_session.status === "finished"}
         <div

@@ -27,6 +27,9 @@ defmodule ScienceQuizWeb.Router do
 
     # KBC participant view (no auth required)
     live "/kbc/participant/:id", KbcParticipantLive
+
+    # Screen view (display-only host view, no auth required)
+    live "/screen/:id", ScreenLive
   end
 
   # Enable LiveDashboard and Swoosh mailbox preview in development
