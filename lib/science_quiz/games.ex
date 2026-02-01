@@ -19,8 +19,20 @@ defmodule ScienceQuiz.Games do
 
   @doc """
   Creates a new game session for a quiz with 4 house teams.
+
+  Accepts an optional `starting_points` map where keys are house names (e.g. "ganges")
+  and values are the starting point values. This is useful for carrying over points
+  from a previous quiz round (like KBC).
+
+  ## Examples
+
+      # Without starting points (all teams start at 0)
+      create_game_session(quiz)
+
+      # With starting points from previous round
+      create_game_session(quiz, %{"ganges" => 100, "satluj" => 50, "chenab" => 75, "yamuna" => 25})
   """
-  def create_game_session(%Quiz{} = quiz) do
+  def create_game_session(%Quiz{} = quiz, starting_points \\ %{}) do
     Repo.transaction(fn ->
       # Create the game session
       {:ok, game_session} =
@@ -28,17 +40,19 @@ defmodule ScienceQuiz.Games do
         |> GameSession.changeset(%{quiz_id: quiz.id, status: "waiting"})
         |> Repo.insert()
 
-      # Create 4 house teams
+      # Create 4 house teams with optional starting points
       teams =
         Enum.map(Team.house_keys(), fn house ->
           info = Team.house_info(house)
+          initial_score = Map.get(starting_points, house, 0)
 
           {:ok, team} =
             %Team{}
             |> Team.changeset(%{
               name: info.name,
               house: house,
-              game_session_id: game_session.id
+              game_session_id: game_session.id,
+              total_score: initial_score
             })
             |> Repo.insert()
 

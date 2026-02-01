@@ -73,6 +73,21 @@ topbar.config({ barColors: { 0: "#29d" }, shadowColor: "rgba(0, 0, 0, .3)" });
 window.addEventListener("phx:page-loading-start", (_info) => topbar.show(300));
 window.addEventListener("phx:page-loading-stop", (_info) => topbar.hide());
 
+// Modal show/hide handlers for daisyUI dialogs
+window.addEventListener("phx:show-modal", (event) => {
+  const modal = event.target;
+  if (modal && typeof modal.showModal === "function") {
+    modal.showModal();
+  }
+});
+
+window.addEventListener("phx:hide-modal", (event) => {
+  const modal = event.target;
+  if (modal && typeof modal.close === "function") {
+    modal.close();
+  }
+});
+
 // connect if there are any LiveViews on the page
 liveSocket.connect();
 

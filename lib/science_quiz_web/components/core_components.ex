@@ -419,6 +419,59 @@ defmodule ScienceQuizWeb.CoreComponents do
     """
   end
 
+  @doc """
+  Renders a modal dialog using daisyUI.
+
+  ## Examples
+
+      <.modal id="my-modal" show on_cancel={JS.push("close_modal")}>
+        <:title>Modal Title</:title>
+        <p>Modal content here</p>
+      </.modal>
+  """
+  attr :id, :string, required: true
+  attr :show, :boolean, default: false
+  attr :on_cancel, JS, default: %JS{}
+
+  slot :title
+  slot :inner_block, required: true
+
+  def modal(assigns) do
+    ~H"""
+    <dialog
+      id={@id}
+      class="modal"
+      phx-mounted={@show && show_modal(@id)}
+      phx-remove={hide_modal(@id)}
+    >
+      <div class="modal-box">
+        <form method="dialog">
+          <button
+            class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
+            phx-click={@on_cancel}
+            aria-label={gettext("close")}
+          >
+            <.icon name="hero-x-mark" class="size-5" />
+          </button>
+        </form>
+        <h3 :if={@title != []} class="font-bold text-lg mb-4">{render_slot(@title)}</h3>
+        {render_slot(@inner_block)}
+      </div>
+      <form method="dialog" class="modal-backdrop">
+        <button phx-click={@on_cancel}>close</button>
+      </form>
+    </dialog>
+    """
+  end
+
+  def show_modal(id) do
+    JS.dispatch("phx:show-modal", to: "##{id}")
+  end
+
+  def hide_modal(id) do
+    JS.dispatch("phx:hide-modal", to: "##{id}")
+  end
+
   ## JS Commands
 
   def show(js \\ %JS{}, selector) do

@@ -3,6 +3,7 @@ defmodule ScienceQuizWeb.QuizLive.Show do
 
   alias ScienceQuiz.Quizzes
   alias ScienceQuiz.Games
+  alias ScienceQuiz.Games.Team
 
   @impl true
   def render(assigns) do
@@ -102,7 +103,7 @@ defmodule ScienceQuizWeb.QuizLive.Show do
 
         <%!-- Actions --%>
         <div class="flex gap-4">
-          <.button phx-click="start_game" variant="primary" phx-disable-with="Starting...">
+          <.button phx-click="show_start_modal" variant="primary">
             <.icon name="hero-play" /> Start Team Game
           </.button>
           <.button navigate={~p"/quizzes"}>
@@ -110,6 +111,45 @@ defmodule ScienceQuizWeb.QuizLive.Show do
           </.button>
         </div>
       </div>
+
+      <%!-- Starting Points Modal --%>
+      <.modal
+        :if={@show_start_modal}
+        id="start-game-modal"
+        show
+        on_cancel={JS.push("hide_start_modal")}
+      >
+        <:title>Start Team Game</:title>
+        <p class="text-sm text-gray-600 mb-4">
+          Enter starting points for each house. Leave at 0 to start fresh, or enter points from a previous round (e.g., KBC).
+        </p>
+
+        <.form for={@starting_points_form} id="starting-points-form" phx-submit="start_game">
+          <div class="grid grid-cols-2 gap-4">
+            <%= for house <- Team.house_keys() do %>
+              <% info = Team.house_info(house) %>
+              <div class="flex items-center gap-3">
+                <span class={"w-4 h-4 rounded-full #{info.color_class}"}></span>
+                <.input
+                  field={@starting_points_form[house]}
+                  type="number"
+                  label={info.name}
+                  min="0"
+                />
+              </div>
+            <% end %>
+          </div>
+
+          <div class="mt-6 flex justify-end gap-3">
+            <.button type="button" phx-click="hide_start_modal">
+              Cancel
+            </.button>
+            <.button type="submit" variant="primary" phx-disable-with="Starting...">
+              <.icon name="hero-play" /> Start Game
+            </.button>
+          </div>
+        </.form>
+      </.modal>
     </Layouts.app>
     """
   end
@@ -123,10 +163,18 @@ defmodule ScienceQuizWeb.QuizLive.Show do
   def mount(%{"id" => id}, _session, socket) do
     quiz = Quizzes.get_quiz!(socket.assigns.current_scope, id)
 
+    # Initialize starting points form with 0 for each house
+    starting_points =
+      Team.house_keys()
+      |> Enum.map(fn house -> {house, "0"} end)
+      |> Map.new()
+
     {:ok,
      socket
      |> assign(:page_title, quiz.title)
-     |> assign(:quiz, quiz)}
+     |> assign(:quiz, quiz)
+     |> assign(:show_start_modal, false)
+     |> assign(:starting_points_form, to_form(starting_points))}
   end
 
   @impl true
@@ -154,21 +202,50 @@ defmodule ScienceQuizWeb.QuizLive.Show do
   end
 
   @impl true
-  def handle_event("start_game", _params, socket) do
+  def handle_event("show_start_modal", _params, socket) do
     quiz = socket.assigns.quiz
 
     if length(quiz.rounds) == 0 do
       {:noreply, put_flash(socket, :error, "Add at least one round before starting a game")}
     else
-      case Games.create_game_session(quiz) do
-        {:ok, game_session} ->
-          {:noreply, push_navigate(socket, to: ~p"/host/#{game_session.id}")}
-
-        {:error, _changeset} ->
-          {:noreply, put_flash(socket, :error, "Failed to create game session")}
-      end
+      {:noreply, assign(socket, :show_start_modal, true)}
     end
   end
+
+  def handle_event("hide_start_modal", _params, socket) do
+    {:noreply, assign(socket, :show_start_modal, false)}
+  end
+
+  def handle_event("start_game", params, socket) do
+    quiz = socket.assigns.quiz
+
+    # Parse starting points from form params
+    starting_points =
+      Team.house_keys()
+      |> Enum.map(fn house ->
+        value = params[house] || "0"
+        {house, parse_points(value)}
+      end)
+      |> Map.new()
+
+    case Games.create_game_session(quiz, starting_points) do
+      {:ok, game_session} ->
+        {:noreply, push_navigate(socket, to: ~p"/host/#{game_session.id}")}
+
+      {:error, _changeset} ->
+        {:noreply, put_flash(socket, :error, "Failed to create game session")}
+    end
+  end
+
+  defp parse_points(value) when is_binary(value) do
+    case Integer.parse(value) do
+      {int, _} -> max(int, 0)
+      :error -> 0
+    end
+  end
+
+  defp parse_points(value) when is_integer(value), do: max(value, 0)
+  defp parse_points(_), do: 0
 
   defp total_questions(rounds) do
     Enum.reduce(rounds, 0, fn r, acc -> acc + length(r.questions) end)
