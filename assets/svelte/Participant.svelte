@@ -211,7 +211,7 @@
                 >
                     <span
                         class="text-3xl font-semibold tracking-widest text-cyan-400"
-                        >Q-3</span
+                        >Q-{current_question.position}</span
                     >
                     <span class="text-2xl text-cyan-300 ml-1"
                         >• {current_question.points} pts</span
@@ -281,21 +281,19 @@
             {#each current_question.options as option, i}
                 {#if i < revealed_count}
                     <button
-                        class="flex max-h-[min(120px,12vh)] {disabled_options.some(
-                            (x) => x == i,
-                        )
+                        class="flex {disabled_options.some((x) => x == i)
                             ? 'opacity-30'
                             : ''}"
                     >
                         <div
-                            class="flex-1 text-4xl font-medium flex items-center min-h-[min(120px,12vh)] bg-slate-900/90 border-3 rounded-xl backdrop-blur-sm transition-all
+                            class="flex-1 text-4xl font-medium flex items-center min-h-[min(120px,12vh)] py-2 border-3 rounded-xl backdrop-blur-sm transition-all
                             {answer_revealed
                                 ? i == current_question.correct_answer
-                                    ? 'border-green-400 bg-green-900/70 shadow-[0_0_30px_rgba(74,222,128,0.4)]'
+                                    ? 'bg-green-900/70 border-green-400 shadow-[0_0_30px_rgba(74,222,128,0.4)]'
                                     : selected_answer == i
-                                      ? 'border-red-400 bg-red-900/70 shadow-[0_0_30px_rgba(248,113,113,0.4)]'
-                                      : 'border-cyan-400/30'
-                                : 'border-cyan-400/30 hover:border-cyan-400/60 hover:shadow-[0_0_20px_rgba(34,211,238,0.2)]'}"
+                                      ? 'bg-red-900/70 border-red-400 shadow-[0_0_30px_rgba(248,113,113,0.4)]'
+                                      : 'bg-slate-900/90 border-cyan-400/30'
+                                : 'bg-slate-900/90 border-cyan-400/30 hover:border-cyan-400/60 hover:shadow-[0_0_20px_rgba(34,211,238,0.2)]'}"
                         >
                             <span class="pl-4 font-mono font-bold text-cyan-400"
                                 >[{String.fromCharCode(65 + i)}]</span
@@ -305,7 +303,7 @@
                     </button>
                 {:else}
                     <div
-                        class="flex max-h-[min(120px,12vh)] items-center justify-center text-4xl font-medium p-6 bg-slate-900/60 border-3 border-slate-700/30 rounded-xl opacity-60"
+                        class="flex items-center justify-center text-4xl font-medium p-6 bg-slate-900/60 border-3 border-slate-700/30 rounded-xl opacity-60"
                     >
                         <span class="pl-4 font-mono font-bold text-cyan-400"
                             >[{String.fromCharCode(65 + i)}]</span

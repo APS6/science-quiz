@@ -354,10 +354,27 @@ defmodule ScienceQuizWeb.KbcQuizLive.Form do
            |> put_flash(:info, "Quiz saved successfully")
            |> push_navigate(to: ~p"/kbc/#{quiz}")}
 
-        {:error, reason} ->
+        {:error, %Ecto.Changeset{} = changeset} ->
+          errors = format_changeset_errors(changeset)
+          {:noreply, put_flash(socket, :error, "Failed to save: #{errors}")}
+
+        {:error, reason} when is_binary(reason) ->
           {:noreply, put_flash(socket, :error, "Failed to save: #{reason}")}
+
+        {:error, _reason} ->
+          {:noreply, put_flash(socket, :error, "Failed to save quiz")}
       end
     end
+  end
+
+  defp format_changeset_errors(changeset) do
+    Ecto.Changeset.traverse_errors(changeset, fn {msg, opts} ->
+      Enum.reduce(opts, msg, fn {key, value}, acc ->
+        String.replace(acc, "%{#{key}}", to_string(value))
+      end)
+    end)
+    |> Enum.map(fn {field, errors} -> "#{field} #{Enum.join(errors, ", ")}" end)
+    |> Enum.join("; ")
   end
 
   # ============================================

@@ -165,7 +165,7 @@
                 >
                     <span
                         class="text-3xl font-semibold tracking-widest text-cyan-400"
-                        >Q-3</span
+                        >Q-{current_question.position}</span
                     >
                     <span class="text-2xl text-cyan-300 ml-1"
                         >• {current_question.points} pts</span
@@ -221,7 +221,7 @@
         </div>
 
         <!-- Question panel -->
-        <div class="relative flex h-[min(165px,16vh)]">
+        <div class="relative flex min-h-[min(165px,16vh)] py-2">
             <div
                 class="flex-1 {current_question.content.length > 69
                     ? 'text-4xl'

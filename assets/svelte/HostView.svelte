@@ -27,25 +27,25 @@
 
     const houseColors = {
         ganges: {
-            bg: "bg-red-700/70",
+            bg: "bg-red-700/80",
             border: "border-red-400/60",
             light: "bg-red-100",
             text: "text-red-400",
         },
         satluj: {
-            bg: "bg-green-700/70",
+            bg: "bg-green-700/80",
             border: "border-green-400/60",
             light: "bg-green-100",
             text: "text-green-400",
         },
         chenab: {
-            bg: "bg-yellow-600/70",
+            bg: "bg-yellow-600/80",
             border: "border-yellow-400/60",
             light: "bg-yellow-100",
             text: "text-yellow-400",
         },
         yamuna: {
-            bg: "bg-blue-700/70",
+            bg: "bg-blue-700/80",
             border: "border-blue-400/60",
             light: "bg-blue-100",
             text: "text-blue-400",
@@ -64,9 +64,10 @@
         playNewQuestion();
     }
 
-    // Play countdown when timer starts
+    // Play countdown when timer starts (only during in_round status)
     $: if (
         enable_sounds &&
+        game_session.status === "in_round" &&
         timer_ends_at &&
         !countdownPlaying &&
         answers.length < 4
@@ -75,10 +76,30 @@
         playQuizCountdown();
     }
 
-    // Only stop countdown sound when all 4 teams have answered early
-    $: if (enable_sounds && answers.length >= 4 && countdownPlaying) {
+    // Stop countdown when round ends or game status changes
+    $: if (enable_sounds && game_session.status !== "in_round" && countdownPlaying) {
         stopQuizCountdown();
         countdownPlaying = false;
+    }
+
+    // Only stop countdown sound when all 4 teams have answered early (before timer ends)
+    // If timer ran out naturally, let the "uh oh" sound play for 2 more seconds
+    $: if (enable_sounds && game_session.status === "in_round" && answers.length >= 4 && countdownPlaying) {
+        const now = Date.now();
+        const timerEndTime = timer_ends_at ? new Date(timer_ends_at).getTime() : 0;
+        const timerExpired = now >= timerEndTime;
+        
+        if (timerExpired) {
+            // Timer ran out - delay stopping to allow "uh oh" sound (2 seconds extra)
+            setTimeout(() => {
+                stopQuizCountdown();
+                countdownPlaying = false;
+            }, 2000);
+        } else {
+            // All teams answered early - stop immediately
+            stopQuizCountdown();
+            countdownPlaying = false;
+        }
     }
 
     // Play correct/wrong sounds when answers come in
@@ -164,7 +185,7 @@
 </script>
 
 <div
-    class="min-h-screen text-white relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950"
+    class="min-h-screen text-white relative bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950"
 >
     <!-- Simple grid overlay -->
     <div
@@ -240,7 +261,7 @@
             {/if}
         </div>
     {:else if game_session.status === "in_round"}
-        <div class="flex h-screen relative z-10">
+        <div class="flex min-h-screen relative z-10">
             <div class="flex-1 flex flex-col p-8">
                 <!-- Header row -->
                 <div class="flex justify-between items-center mb-6">
@@ -340,14 +361,13 @@
                                 {#each current_question.options as option, i}
                                     <div
                                         class="px-6 py-6 text-2xl rounded-xl backdrop-blur-sm transition-all border-2
-                                        {i < revealed_count
-                                            ? 'bg-slate-800/80 border-cyan-400/40'
-                                            : 'bg-slate-800/40 border-slate-700/30 opacity-50'}
-                                        {i ===
-                                            current_question.correct_answer &&
-                                        answers.length >= 4
-                                            ? 'border-green-500 bg-green-500/20 shadow-lg shadow-green-500/30'
-                                            : ''}"
+                                        {answers.length >= 4
+                                            ? i === current_question.correct_answer
+                                                ? 'bg-green-900/70 border-green-400 shadow-[0_0_30px_rgba(74,222,128,0.4)]'
+                                                : 'bg-slate-800/80 border-cyan-400/30'
+                                            : i < revealed_count
+                                                ? 'bg-slate-800/80 border-cyan-400/40'
+                                                : 'bg-slate-800/40 border-slate-700/30 opacity-50'}"
                                     >
                                         <span
                                             class="font-mono font-bold mr-4 text-cyan-400"

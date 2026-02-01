@@ -20,7 +20,8 @@ defmodule ScienceQuizWeb.TeamLive do
           revealed_count: @revealed_count,
           timer_ends_at: @timer_ends_at && DateTime.to_iso8601(@timer_ends_at),
           answer_locked: @answer_locked,
-          all_teams: @all_teams
+          all_teams: @all_teams,
+          answer_result: @answer_result
         }
       }
       socket={@socket}
@@ -53,6 +54,7 @@ defmodule ScienceQuizWeb.TeamLive do
           |> assign(:revealed_count, game_session.revealed_options_count)
           |> assign(:timer_ends_at, game_session.timer_ends_at)
           |> assign(:answer_locked, false)
+          |> assign(:answer_result, nil)
           |> load_current_question()
 
         {:ok, socket, layout: false}
@@ -103,12 +105,15 @@ defmodule ScienceQuizWeb.TeamLive do
         {:answer_submitted, result}
       )
 
-      {:noreply, assign(socket, :answer_locked, true)}
+      {:noreply,
+       socket
+       |> assign(:answer_locked, true)
+       |> assign(:answer_result, result)}
     end
   end
 
   def handle_event("time_up", _params, socket) do
-    if socket.assigns.answer_locked do
+    if socket.assigns.answer_locked || is_nil(socket.assigns.current_question) do
       {:noreply, socket}
     else
       team = socket.assigns.team
@@ -125,7 +130,10 @@ defmodule ScienceQuizWeb.TeamLive do
             {:answer_submitted, result}
           )
 
-          {:noreply, assign(socket, :answer_locked, true)}
+          {:noreply,
+           socket
+           |> assign(:answer_locked, true)
+           |> assign(:answer_result, result)}
       end
     end
   end
@@ -147,6 +155,7 @@ defmodule ScienceQuizWeb.TeamLive do
      |> assign(:current_round, game_session.current_round)
      |> assign(:revealed_count, game_session.revealed_options_count)
      |> assign(:answer_locked, false)
+     |> assign(:answer_result, nil)
      |> load_current_question()}
   end
 
@@ -169,6 +178,7 @@ defmodule ScienceQuizWeb.TeamLive do
      |> assign(:revealed_count, game_session.revealed_options_count)
      |> assign(:timer_ends_at, game_session.timer_ends_at)
      |> assign(:answer_locked, false)
+     |> assign(:answer_result, nil)
      |> load_current_question()}
   end
 
@@ -196,6 +206,7 @@ defmodule ScienceQuizWeb.TeamLive do
      |> assign(:revealed_count, game_session.revealed_options_count)
      |> assign(:timer_ends_at, nil)
      |> assign(:answer_locked, false)
+     |> assign(:answer_result, nil)
      |> load_current_question()}
   end
 

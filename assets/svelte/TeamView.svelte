@@ -10,6 +10,7 @@
     export let timer_ends_at;
     export let answer_locked;
     export let all_teams;
+    export let answer_result = null;
 
     let selectedAnswer = null;
     let timeRemaining = null;
@@ -236,9 +237,35 @@
             {/if}
 
             {#if answer_locked || answerSubmitted}
-                <div class="mt-6 text-center text-xl text-green-400">
-                    ✓ Answer Locked
-                </div>
+                {#if answer_result}
+                    <div class="mt-6 p-6 rounded-xl text-center {answer_result.is_correct ? 'bg-green-900/50 border-2 border-green-500' : answer_result.timed_out ? 'bg-yellow-900/50 border-2 border-yellow-500' : 'bg-red-900/50 border-2 border-red-500'}">
+                        <div class="text-4xl mb-2">
+                            {#if answer_result.is_correct}
+                                ✓
+                            {:else if answer_result.timed_out}
+                                ⏱
+                            {:else}
+                                ✗
+                            {/if}
+                        </div>
+                        <div class="text-2xl font-bold {answer_result.is_correct ? 'text-green-400' : answer_result.timed_out ? 'text-yellow-400' : 'text-red-400'}">
+                            {#if answer_result.is_correct}
+                                Correct!
+                            {:else if answer_result.timed_out}
+                                Time's Up!
+                            {:else}
+                                Wrong
+                            {/if}
+                        </div>
+                        <div class="text-3xl font-mono font-bold mt-2 {answer_result.points_earned > 0 ? 'text-green-400' : 'text-slate-400'}">
+                            +{answer_result.points_earned} pts
+                        </div>
+                    </div>
+                {:else}
+                    <div class="mt-6 text-center text-xl text-green-400">
+                        ✓ Answer Locked
+                    </div>
+                {/if}
             {/if}
         {:else if game_session.status === "round_end"}
             <div class="flex-1 flex flex-col items-center justify-center">
